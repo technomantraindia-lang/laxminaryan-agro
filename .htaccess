@@ -1,0 +1,7 @@
+DirectoryIndex index.php
+Options -Indexes
+RewriteEngine On
+# Private folders are never served
+RewriteRule ^(inc|database|\.clinerules|\.git)(/|$) - [F,L]
+# Old page addresses
+RewriteRule ^(products|product|contact)\.html$ $1.php [L]

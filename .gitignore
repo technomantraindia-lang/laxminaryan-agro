@@ -1,0 +1,6 @@
+# Private or local only
+inc/config.local.php
+uploads/*
+!uploads/.htaccess
+.clinerules/
+*.log
