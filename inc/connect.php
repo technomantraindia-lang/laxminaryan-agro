@@ -3,6 +3,11 @@
 function db_connect(bool $pickDatabase = true): PDO {
     $c = require __DIR__ . '/config.php';
     $o = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false, PDO::ATTR_TIMEOUT => 10];
+    if (($c['driver'] ?? 'mysql') === 'sqlite') {
+        $db = new PDO('sqlite:' . $c['sqlite_path'], null, null, $o);
+        $db->exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+        return $db;
+    }
     if (!empty($c['ssl_ca'])) { // encrypted, and the server's certificate is checked
         $ca = '/etc/ssl/certs/ca-certificates.crt';
         if ($c['ssl_ca'] !== 'system') {

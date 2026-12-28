@@ -8,7 +8,7 @@ $tiles = [
     ['Customers', (int)val('SELECT COUNT(*) FROM customers'), 'customers.php'],
     ['Unread enquiries', (int)val('SELECT COUNT(*) FROM enquiries WHERE is_read=0'), 'enquiries.php'],
 ];
-$by = array_column(rows("SELECT DATE(created_at) d, SUM(total) t, COUNT(*) n FROM orders WHERE status<>'Cancelled' AND created_at >= CURDATE() - INTERVAL 13 DAY GROUP BY d"), null, 'd');
+$by = array_column(rows("SELECT DATE(created_at) d, SUM(total) t, COUNT(*) n FROM orders WHERE status<>'Cancelled' AND created_at >= ? GROUP BY d", [date('Y-m-d', strtotime('-13 day'))]), null, 'd');
 $days = []; for ($i = 13; $i >= 0; $i--) { $d = date('Y-m-d', strtotime("-$i day")); $days[] = [$d, (float)($by[$d]['t'] ?? 0), (int)($by[$d]['n'] ?? 0)]; }
 $max = max(array_column($days, 1));
 $top = rows("SELECT i.name, SUM(i.qty) q, SUM(i.qty*i.price) t FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.status<>'Cancelled' GROUP BY i.name ORDER BY t DESC LIMIT 5");

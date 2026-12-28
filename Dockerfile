@@ -10,4 +10,4 @@ RUN docker-php-ext-install pdo_mysql \
 # Render sets PORT itself. Photos are also kept in the database because the disk is wiped on restart.
 ENV PORT=10000 UPLOADS_IN_DB=1
 COPY . /var/www/html/
-CMD ["sh", "-c", "php database/setup.php; chown -R www-data:www-data uploads; exec apache2-foreground"]
+CMD ["sh", "-c", "php database/setup.php && chown -R www-data:www-data uploads database && exec apache2-foreground"]

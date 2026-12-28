@@ -3,4 +3,5 @@ inc/config.local.php
 uploads/*
 !uploads/.htaccess
 .clinerules/
+database/*.sqlite*
 *.log

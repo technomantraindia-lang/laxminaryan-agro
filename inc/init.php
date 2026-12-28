@@ -64,11 +64,11 @@ function customer(): ?array {
 
 // Slow down password guessing: 8 wrong tries per login + address in 15 minutes.
 function too_many(string $who): bool {
-    q('DELETE FROM login_attempts WHERE tried_at < NOW() - INTERVAL 15 MINUTE');
+    q('DELETE FROM login_attempts WHERE tried_at < ?', [date('Y-m-d H:i:s', time() - 900)]);
     return val('SELECT COUNT(*) FROM login_attempts WHERE who = ?', [attempt_key($who)]) >= 8;
 }
 function attempt_key(string $who): string { return hash('sha256', $who . '|' . ($_SERVER['REMOTE_ADDR'] ?? '')); }
-function failed_login(string $who): void { q('INSERT INTO login_attempts (who) VALUES (?)', [attempt_key($who)]); }
+function failed_login(string $who): void { q('INSERT INTO login_attempts (who, tried_at) VALUES (?, ?)', [attempt_key($who), date('Y-m-d H:i:s')]); }
 function clear_attempts(string $who): void { q('DELETE FROM login_attempts WHERE who = ?', [attempt_key($who)]); }
 
 // Everything the storefront script needs, straight from the database.
