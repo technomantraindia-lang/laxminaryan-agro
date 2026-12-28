@@ -1,0 +1,27 @@
+# Render Blueprint: creates the shop as a Docker service with the right settings.
+# Values marked "sync: false" are asked for once, when the Blueprint is created.
+services:
+  - type: web
+    name: kamal-store
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_NAME
+        value: kamal_store
+      - key: DB_SSL_CA
+        value: system
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -14,8 +14,8 @@ Online shop and admin panel for Laxmi Narayan Agro Industries, Sikar. Built with
 Render has no built-in PHP or MySQL, so this repository has a `Dockerfile`, and the database lives with another provider such as TiDB Cloud.
 
 1. Create a MySQL or MySQL-compatible database and note its host, port, user and password.
-2. In Render, set the service's runtime to **Docker**. Leave the build and start commands empty.
-3. Add these environment variables:
+2. Open https://render.com/deploy?repo=https://github.com/technomantraindia-lang/laxminaryan-agro and fill in the values it asks for. `render.yaml` sets everything else.
+3. To set up a service by hand instead, choose the **Docker** language (not Node) and add these environment variables:
 
 | Name | Value |
 |---|---|

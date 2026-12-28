@@ -10,3 +10,4 @@ images/*.jpg
 images/*.png
 uploads/*
 !uploads/.htaccess
+render.yaml
