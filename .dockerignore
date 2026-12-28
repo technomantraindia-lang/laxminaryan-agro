@@ -1,0 +1,12 @@
+.git
+.gitignore
+.clinerules
+.dockerignore
+Dockerfile
+README.md
+index.html
+inc/config.local.php
+images/*.jpg
+images/*.png
+uploads/*
+!uploads/.htaccess

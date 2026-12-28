@@ -3,7 +3,7 @@
 declare(strict_types=1);
 date_default_timezone_set('Asia/Kolkata');
 session_name('kamal');
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/', 'secure' => !empty($_SERVER['HTTPS'])]);
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https']);
 session_start();
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: SAMEORIGIN');
@@ -13,17 +13,12 @@ const ORDER_STATUSES = ['New', 'Confirmed', 'Packed', 'Delivered', 'Cancelled'];
 const SUBJECTS = ['Order', 'Bulk enquiry', 'Dealership', 'Product feedback'];
 
 try {
-    $c = require __DIR__ . '/config.php';
-    $pdo = new PDO("mysql:host={$c['host']};dbname={$c['name']};charset=utf8mb4", $c['user'], $c['pass'], [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
-    $pdo->exec("SET time_zone = '+05:30'");
+    require __DIR__ . '/connect.php';
+    $pdo = db_connect();
 } catch (PDOException $ex) {
     error_log($ex->getMessage());
     http_response_code(503);
-    exit('<h1>The shop is not available right now</h1><p>The database could not be reached. Start MySQL in XAMPP and import database/kamal_store.sql in phpMyAdmin.</p>');
+    exit('<h1>The shop is not available right now</h1><p>The database could not be reached. If you run this shop, check that the database is on and its login is correct. The steps are in README.md.</p>');
 }
 
 function q(string $sql, array $p = []): PDOStatement { global $pdo; $s = $pdo->prepare($sql); $s->execute($p); return $s; }

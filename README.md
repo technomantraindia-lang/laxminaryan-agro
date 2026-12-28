@@ -9,8 +9,29 @@ Online shop and admin panel for Laxmi Narayan Agro Industries, Sikar. Built with
 3. Create an admin login: `C:\xampp\php\php.exe database\make-admin.php you@example.com YourPassword`
 4. Open `http://localhost/kamal/` for the shop and `http://localhost/kamal/admin/` for the admin panel.
 
-## Live hosting
+## Deploy on Render
 
-Copy the array from `inc/config.php` into a new file, `inc/config.local.php`, and enter the hosting database login there. The server must allow `.htaccess` files, which keep the `inc` and `database` folders private.
+Render has no built-in PHP or MySQL, so this repository has a `Dockerfile`, and the database lives with another provider such as TiDB Cloud.
 
-Prices in the SQL file are samples. Product photos added in the admin panel are stored in `uploads/` and are not part of this repository.
+1. Create a MySQL or MySQL-compatible database and note its host, port, user and password.
+2. In Render, set the service's runtime to **Docker**. Leave the build and start commands empty.
+3. Add these environment variables:
+
+| Name | Value |
+|---|---|
+| `DB_HOST` | database host |
+| `DB_PORT` | `4000` for TiDB Cloud, usually `3306` elsewhere |
+| `DB_NAME` | `kamal_store` |
+| `DB_USER` | database user |
+| `DB_PASS` | database password |
+| `DB_SSL_CA` | `system` for TiDB Cloud. For a provider with its own CA, paste the certificate text |
+| `ADMIN_EMAIL` | email for the first admin login |
+| `ADMIN_PASSWORD` | password for the first admin login, at least 8 characters |
+
+The first start creates the tables, the products and the admin login. Photos added in the admin panel are also kept in the database, because Render's free plan wipes the disk on every restart.
+
+## Ordinary PHP hosting
+
+Copy the last array in `inc/config.php` into a new file, `inc/config.local.php`, starting with `<?php`, and enter the hosting database login. Import `database/kamal_store.sql` in phpMyAdmin. The server must allow `.htaccess` files, which keep the `inc` and `database` folders private.
+
+Prices in the SQL file are samples. Photos in `uploads/` are not part of this repository.

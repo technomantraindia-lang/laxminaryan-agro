@@ -12,18 +12,25 @@ function badge(string $s): string { return '<span class="st st-' . strtolower($s
 function del_btn(string $do, int $id, string $what): string {
     return '<form method="post" class="inline" data-confirm="Delete ' . e($what) . '? This cannot be undone.">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . $id . '"><button class="danger">Delete</button></form>';
 }
+define('MAX_PICTURE_MB', getenv('UPLOADS_IN_DB') ? 5 : 8); // a hosted database may refuse larger rows
 // Saves one uploaded picture and returns its path, '' when nothing was sent, or null when the file is not acceptable.
 function save_picture(?array $f): ?string {
     if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return '';
-    if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > 8 * 1024 * 1024 || !is_uploaded_file($f['tmp_name'])) return null;
+    if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > MAX_PICTURE_MB * 1024 * 1024 || !is_uploaded_file($f['tmp_name'])) return null;
     $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][@getimagesize($f['tmp_name'])['mime'] ?? ''] ?? null;
     if (!$ext) return null;
     $path = 'uploads/' . bin2hex(random_bytes(12)) . '.' . $ext;
-    return move_uploaded_file($f['tmp_name'], ROOT . '/' . $path) ? $path : null;
+    if (!move_uploaded_file($f['tmp_name'], ROOT . '/' . $path)) return null;
+    if (getenv('UPLOADS_IN_DB')) q('INSERT INTO uploaded_files (path, data) VALUES (?,?)', [$path, file_get_contents(ROOT . '/' . $path)]);
+    return $path;
 }
-const BAD_PICTURE = 'was not saved. Use a JPG, PNG or WebP picture up to 8 MB.';
+const BAD_PICTURE = 'was not saved. Use a JPG, PNG or WebP picture up to ' . MAX_PICTURE_MB . ' MB.';
 // Only removes files the admin uploaded, never the pictures that came with the site.
-function drop_picture(string $path): void { if (preg_match('#^uploads/[a-f0-9]{24}\.(jpg|png|webp)$#', $path) && is_file(ROOT . '/' . $path)) unlink(ROOT . '/' . $path); }
+function drop_picture(string $path): void {
+    if (!preg_match('#^uploads/[a-f0-9]{24}\.(jpg|png|webp)$#', $path)) return;
+    if (is_file(ROOT . '/' . $path)) unlink(ROOT . '/' . $path);
+    if (getenv('UPLOADS_IN_DB')) q('DELETE FROM uploaded_files WHERE path = ?', [$path]);
+}
 function slugify(string $name, string $table, int $id): string {
     $s = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-') ?: 'item';
     $s = substr($s, 0, 90); $try = $s; $n = 2;
