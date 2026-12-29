@@ -6,7 +6,6 @@ const PRODUCTS = STORE.products, CATS = STORE.cats;
 const find = id => PRODUCTS.find(p => p.id === id);
 const catOf = p => CATS.find(c => c.slug === p.cat);
 const VARIANTS = new Map(PRODUCTS.flatMap(p => p.variants.map(v => [v.id, { ...v, p }])));
-const closeup = p => p.images.find(i => i.close);
 const mainImg = p => (p.images.find(i => !i.close) || p.images[0]).src;
 const firstStock = p => p.variants.find(v => v.stock) || p.variants[0];
 const params = new URLSearchParams(location.search);
@@ -74,10 +73,10 @@ addEventListener("pageshow", () => { if ($("#place")) $("#place").disabled = !ca
 
 /* ---------- product cards ---------- */
 const card = p => {
-  const v = firstStock(p), c = closeup(p), url = "product.php?id=" + encodeURIComponent(p.id);
+  const v = firstStock(p), url = "product.php?id=" + encodeURIComponent(p.id);
   const tint = CATS.indexOf(catOf(p)) % 4;
   return `<article class="card tint${tint}" data-id="${esc(p.id)}">
-  <a class="pic" href="${url}" tabindex="-1" aria-hidden="true">${c ? `<i style="background-image:url('${esc(encodeURI(c.src))}')"></i>` : ""}<img src="${esc(mainImg(p))}" alt="" loading="lazy"></a>
+  <a class="pic" href="${url}" tabindex="-1" aria-hidden="true"><img src="${esc(mainImg(p))}" alt="" loading="lazy"></a>
   <div class="body"><small class="tag">${esc(catOf(p).name)}</small><h3><a href="${url}">${esc(p.name)}</a></h3><div class="hi" lang="hi">${esc(p.hindi)}</div>
     <div class="buy"><select aria-label="Pack size for ${esc(p.name)}">${p.variants.map(x => `<option value="${x.id}"${x === v ? " selected" : ""}${x.stock ? "" : " disabled"}>${esc(x.size)}${x.stock ? "" : " (out of stock)"}</option>`).join("")}</select>
       <div class="row"><span class="price">${rs(v.price)}</span><button class="btn" aria-label="Add ${esc(p.name)} to cart"${v.stock ? "" : " disabled"}>${v.stock ? "Add" : "Sold out"}</button></div></div></div></article>`;
